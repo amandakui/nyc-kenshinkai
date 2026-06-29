@@ -8,10 +8,13 @@ export async function GET(req: NextRequest) {
     return new Response("Unauthorized", { status: 401 });
   }
 
+  // Hobby plan crons run at most once/day, so this job only fires once daily.
+  // Widen the catch window (vs. a tight ~24h band) so every practice happening
+  // "tomorrow" gets a reminder regardless of small drift in when the cron fires.
   const admin = createAdminClient();
   const now = new Date();
-  const windowStart = new Date(now.getTime() + 23 * 60 * 60 * 1000);
-  const windowEnd = new Date(now.getTime() + 25 * 60 * 60 * 1000);
+  const windowStart = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+  const windowEnd = new Date(now.getTime() + 36 * 60 * 60 * 1000);
 
   const { data: practices } = await admin
     .from("practices")
